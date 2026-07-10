@@ -1,0 +1,129 @@
+{
+  "uid": "golden-signals",
+  "title": "Golden Signals",
+  "tags": ["golden-signals", "${project}"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "templating": { "list": [] },
+  "annotations": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Latency — TargetResponseTime (p50/p95/p99)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A", "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+          "namespace": "AWS/ApplicationELB", "metricName": "TargetResponseTime",
+          "statistic": "p50", "matchExact": true, "region": "${region}",
+          "dimensions": { "LoadBalancer": "${alb_suffix}", "TargetGroup": "${tg_suffix}" },
+          "metricQueryType": 0, "metricEditorMode": 0, "label": "p50"
+        },
+        {
+          "refId": "B", "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+          "namespace": "AWS/ApplicationELB", "metricName": "TargetResponseTime",
+          "statistic": "p95", "matchExact": true, "region": "${region}",
+          "dimensions": { "LoadBalancer": "${alb_suffix}", "TargetGroup": "${tg_suffix}" },
+          "metricQueryType": 0, "metricEditorMode": 0, "label": "p95"
+        },
+        {
+          "refId": "C", "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+          "namespace": "AWS/ApplicationELB", "metricName": "TargetResponseTime",
+          "statistic": "p99", "matchExact": true, "region": "${region}",
+          "dimensions": { "LoadBalancer": "${alb_suffix}", "TargetGroup": "${tg_suffix}" },
+          "metricQueryType": 0, "metricEditorMode": 0, "label": "p99"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Traffic — RequestCount (Sum)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A", "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+          "namespace": "AWS/ApplicationELB", "metricName": "RequestCount",
+          "statistic": "Sum", "matchExact": true, "region": "${region}",
+          "dimensions": { "LoadBalancer": "${alb_suffix}", "TargetGroup": "${tg_suffix}" },
+          "metricQueryType": 0, "metricEditorMode": 0, "label": "requests"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Errors — 5xx rate (%)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "min": 0, "max": 100, "noValue": "0" },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "m5xx", "hide": true, "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+          "id": "m5xx", "namespace": "AWS/ApplicationELB", "metricName": "HTTPCode_Target_5XX_Count",
+          "statistic": "Sum", "matchExact": true, "region": "${region}",
+          "dimensions": { "LoadBalancer": "${alb_suffix}", "TargetGroup": "${tg_suffix}" },
+          "metricQueryType": 0, "metricEditorMode": 0
+        },
+        {
+          "refId": "mreq", "hide": true, "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+          "id": "mreq", "namespace": "AWS/ApplicationELB", "metricName": "RequestCount",
+          "statistic": "Sum", "matchExact": true, "region": "${region}",
+          "dimensions": { "LoadBalancer": "${alb_suffix}", "TargetGroup": "${tg_suffix}" },
+          "metricQueryType": 0, "metricEditorMode": 0
+        },
+        {
+          "refId": "E", "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+          "id": "e1", "expression": "FILL(m5xx,0)/mreq*100",
+          "region": "${region}", "label": "5xx rate %", "metricQueryType": 0, "metricEditorMode": 1
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Saturation — CPU % (by ASG)",
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 8 },
+      "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A", "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+          "namespace": "AWS/EC2", "metricName": "CPUUtilization",
+          "statistic": "Average", "matchExact": true, "region": "${region}",
+          "dimensions": { "AutoScalingGroupName": "${asg_name}" },
+          "metricQueryType": 0, "metricEditorMode": 0, "label": "cpu %"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Saturation — Memory % (by ASG)",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 8 },
+      "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A", "datasource": { "type": "cloudwatch", "uid": "aws-cloudwatch" },
+          "namespace": "CWAgent", "metricName": "mem_used_percent",
+          "statistic": "Average", "matchExact": true, "region": "${region}",
+          "dimensions": { "AutoScalingGroupName": "${asg_name}" },
+          "metricQueryType": 0, "metricEditorMode": 0, "label": "mem %"
+        }
+      ]
+    }
+  ]
+}

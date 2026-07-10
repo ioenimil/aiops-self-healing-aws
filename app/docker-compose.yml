@@ -1,0 +1,20 @@
+# Runs the demo app; systemd unit demo-app.service calls `docker compose up`
+# (research.md R3). Container stdout (one JSON line/request) is shipped to
+# CloudWatch by Docker's awslogs driver (research.md R4). Log group and region
+# are injected by user-data; defaults match the project's naming.
+services:
+  app:
+    build: .
+    image: aiops-selfheal-app:latest
+    ports:
+      - "80:8000"
+    restart: unless-stopped
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: "${AWS_REGION:-eu-west-1}"
+        awslogs-group: "${APP_LOG_GROUP:-/aiops-selfheal/app}"
+        awslogs-stream: "app/${INSTANCE_ID:-local}"
+        # Log group is created by Terraform (observability module); do not
+        # rely on the driver to create it.
+        awslogs-create-group: "false"

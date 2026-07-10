@@ -1,0 +1,61 @@
+#!/bin/bash
+# Grafana OSS bootstrap (research.md R7). Installs Grafana from its yum repo,
+# file-provisions the CloudWatch data source + Golden Signals dashboard, and
+# sets the admin password from a (sensitive) Terraform variable.
+set -euxo pipefail
+
+exec > >(tee /var/log/user-data.log) 2>&1
+
+# --- Swap: dnf can exceed the t3.micro's 1 GB RAM and get OOM-killed ---
+fallocate -l 1G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+# --- Grafana OSS from the official repo ---
+cat > /etc/yum.repos.d/grafana.repo <<'REPOEOF'
+[grafana]
+name=grafana
+baseurl=https://rpm.grafana.com
+repo_gpgcheck=1
+enabled=1
+gpgcheck=1
+gpgkey=https://rpm.grafana.com/gpg.key
+sslverify=1
+sslcacert=/etc/pki/tls/certs/ca-bundle.crt
+REPOEOF
+
+dnf install -y "grafana-${grafana_version}"
+
+# --- File-based provisioning (data source + dashboard provider + dashboard) ---
+install -d -m 0755 /etc/grafana/provisioning/datasources
+install -d -m 0755 /etc/grafana/provisioning/dashboards
+install -d -m 0755 /var/lib/grafana/dashboards
+
+base64 -d > /etc/grafana/provisioning/datasources/cloudwatch.yml <<'DSEOF'
+${datasource_b64}
+DSEOF
+
+base64 -d > /etc/grafana/provisioning/dashboards/golden-signals.yml <<'DPEOF'
+${provider_b64}
+DPEOF
+
+base64 -d > /var/lib/grafana/dashboards/golden-signals.json <<'DBEOF'
+${dashboard_b64}
+DBEOF
+
+chown -R grafana:grafana /var/lib/grafana/dashboards /etc/grafana/provisioning
+
+# --- Admin password via env (grafana-server reads /etc/sysconfig/grafana-server) ---
+cat >> /etc/sysconfig/grafana-server <<ENVEOF
+GF_SECURITY_ADMIN_PASSWORD=${admin_password}
+GF_SECURITY_ADMIN_USER=admin
+ENVEOF
+
+systemctl daemon-reload
+# AL2023 lacks the systemd-sysv-install shim the grafana unit's SysV sync
+# invokes; enable can "fail" while the symlink is fine — don't let set -e kill
+# the boot, and start the service explicitly.
+systemctl enable grafana-server || true
+systemctl start grafana-server

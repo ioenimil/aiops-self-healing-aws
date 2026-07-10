@@ -1,0 +1,15 @@
+# Grafana file-based provisioning: load dashboards from disk at boot so the
+# Golden Signals dashboard exists on first login (research.md R7).
+apiVersion: 1
+
+providers:
+  - name: golden-signals
+    orgId: 1
+    folder: ""
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    editable: false
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

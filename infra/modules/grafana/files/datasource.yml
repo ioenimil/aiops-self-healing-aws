@@ -1,0 +1,14 @@
+# Grafana file-based provisioning: CloudWatch data source (research.md R7).
+# Auth uses the default AWS SDK chain -> the instance role (no static keys).
+apiVersion: 1
+
+datasources:
+  - name: CloudWatch
+    uid: aws-cloudwatch
+    type: cloudwatch
+    access: proxy
+    isDefault: true
+    editable: false
+    jsonData:
+      authType: default
+      defaultRegion: eu-west-1

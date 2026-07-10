@@ -1,0 +1,31 @@
+# Copy to terraform.tfvars and fill in before `terraform apply` (quickstart.md §1).
+# terraform.tfvars is git-ignored — never commit real secrets.
+
+project       = "aiops-selfheal"
+region        = "eu-west-1"
+instance_type = "t3.micro"
+
+# REQUIRED — no default; the Grafana admin login password (sensitive).
+grafana_admin_password = "change-me-please"
+
+# ASG sizing (lab defaults: desired 1 / min 1 / max 2).
+asg_desired_capacity = 1
+asg_min_size         = 1
+asg_max_size         = 2
+
+log_retention_days = 7
+
+# extra_tags = { owner = "you" }
+
+# REQUIRED — no default; Slack incoming-webhook URL for self-healing
+# notifications (sensitive — never commit the real URL).
+slack_webhook_url = "https://hooks.slack.com/services/CHANGE/ME/PLEASE"
+
+# Self-healing guard tuning (feature 003 defaults).
+# selfheal_cooldown_seconds       = 900
+# selfheal_verify_timeout_seconds = 300
+
+# AI analysis (feature 005): lightweight Bedrock model / inference profile,
+# verified available in eu-west-1 via `aws bedrock list-inference-profiles`.
+# Amazon Nova Lite avoids the Anthropic-specific "use case details" gate.
+bedrock_model_id = "eu.amazon.nova-lite-v1:0"
