@@ -1,0 +1,80 @@
+# Capacity runbook (contracts/runbook-set-asg-capacity.md). The runbook is
+# the hands, not the brain (Principle II): it sets the ASG desired capacity
+# and waits until the in-service instance count matches — no health
+# verification (ALB-level recovery verification is the Lambda's Guard 4).
+# DesiredCapacity is hard-capped at 2 by allowedValues in this document
+# itself; the ASG max_size = 2 is the infrastructure backstop (FR-012).
+description: >-
+  Set the app Auto Scaling Group's desired capacity (scale-out to 2 or
+  scale-in to 1) and wait until the in-service instance count matches.
+schemaVersion: '0.3'
+assumeRole: '{{ AutomationAssumeRole }}'
+parameters:
+  AsgName:
+    type: String
+    description: Name of the app Auto Scaling Group to resize.
+  DesiredCapacity:
+    type: String
+    description: Target desired capacity — "1" (scale-in) or "2" (scale-out) only.
+    allowedValues:
+      - '1'
+      - '2'
+  AutomationAssumeRole:
+    type: String
+    description: IAM role the Automation service assumes to run the steps.
+mainSteps:
+  - name: setDesiredCapacity
+    action: aws:executeScript
+    inputs:
+      Runtime: python3.11
+      Handler: set_desired_capacity
+      InputPayload:
+        AsgName: '{{ AsgName }}'
+        DesiredCapacity: '{{ DesiredCapacity }}'
+      Script: |
+        import boto3
+
+        def set_desired_capacity(events, context):
+            # aws:executeAwsApi substitutes parameters as JSON strings, but
+            # SetDesiredCapacity requires an int — cast explicitly here.
+            client = boto3.client("autoscaling")
+            client.set_desired_capacity(
+                AutoScalingGroupName=events["AsgName"],
+                DesiredCapacity=int(events["DesiredCapacity"]),
+                # The remediation Lambda owns cooldown semantics, not the ASG.
+                HonorCooldown=False,
+            )
+            return {}
+  - name: waitForInServiceCount
+    action: aws:executeScript
+    timeoutSeconds: 480
+    inputs:
+      Runtime: python3.11
+      Handler: wait_in_service
+      InputPayload:
+        AsgName: '{{ AsgName }}'
+        DesiredCapacity: '{{ DesiredCapacity }}'
+      Script: |
+        import time
+        import boto3
+
+        def wait_in_service(events, context):
+            asg_name = events["AsgName"]
+            target = int(events["DesiredCapacity"])
+            client = boto3.client("autoscaling")
+            deadline = time.time() + 450
+            while time.time() < deadline:
+                groups = client.describe_auto_scaling_groups(
+                    AutoScalingGroupNames=[asg_name]
+                )["AutoScalingGroups"]
+                in_service = sum(
+                    1
+                    for instance in groups[0]["Instances"]
+                    if instance["LifecycleState"] == "InService"
+                ) if groups else 0
+                if in_service == target:
+                    return {"InServiceCount": in_service}
+                time.sleep(15)
+            raise RuntimeError(
+                f"in-service count did not reach {target} within the budget"
+            )

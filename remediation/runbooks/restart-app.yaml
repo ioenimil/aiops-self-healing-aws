@@ -1,0 +1,47 @@
+# Restart runbook (contracts/runbook-restart-app.md). The runbook is the
+# hands, not the brain (Principle II): it restarts demo-app.service on the
+# given instances and verifies the app answers /health locally — no decisions.
+# Both steps use default failure behavior (abort => execution status Failed)
+# so the Lambda observes a single terminal status.
+description: >-
+  Restart the demo app's Docker Compose systemd service (demo-app.service) on
+  the given instances and verify the app answers its local health check.
+schemaVersion: '0.3'
+assumeRole: '{{ AutomationAssumeRole }}'
+parameters:
+  InstanceIds:
+    type: StringList
+    description: In-service ASG instance IDs to restart (supplied by the remediation Lambda).
+  AutomationAssumeRole:
+    type: String
+    description: IAM role the Automation service assumes to run the steps.
+  HealthTimeoutSeconds:
+    type: String
+    default: '120'
+    description: Per-instance budget for the local /health check to pass after restart.
+mainSteps:
+  - name: restartService
+    action: aws:runCommand
+    inputs:
+      DocumentName: AWS-RunShellScript
+      InstanceIds: '{{ InstanceIds }}'
+      Parameters:
+        commands:
+          - sudo systemctl restart demo-app.service
+  - name: verifyHealth
+    action: aws:runCommand
+    inputs:
+      DocumentName: AWS-RunShellScript
+      InstanceIds: '{{ InstanceIds }}'
+      Parameters:
+        commands:
+          - |
+            deadline=$(( $(date +%s) + {{ HealthTimeoutSeconds }} ))
+            until curl -fsS http://localhost:8000/health > /dev/null; do
+              if [ "$(date +%s)" -ge "$deadline" ]; then
+                echo "health check did not pass within {{ HealthTimeoutSeconds }}s" >&2
+                exit 1
+              fi
+              sleep 5
+            done
+            echo "health check passed"
