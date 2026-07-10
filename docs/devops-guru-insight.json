@@ -1,0 +1,221 @@
+{
+  "exported_at": "2026-07-09T00:00:00Z",
+  "describe_insight": {
+    "ReactiveInsight": {
+      "Id": "AGOVWdbyaPt8pkMHGD0y2VcAAAAAAAAAAWfW4bdCqK3vqEfe5GRBVfobXpp5hKsh",
+      "Name": "ApplicationELB HTTPCode_Target_5XX_Count Anomalous In Application aiops-selfheal",
+      "Severity": "LOW",
+      "Status": "CLOSED",
+      "InsightTimeRange": {
+        "StartTime": "2026-07-08T18:41:00+00:00",
+        "EndTime": "2026-07-08T19:00:00+00:00"
+      },
+      "ResourceCollection": {
+        "Tags": [
+          {
+            "AppBoundaryKey": "devops-guru-aiops-selfheal",
+            "TagValues": [
+              "aiops-selfheal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "list_anomalies_for_insight": {
+    "ReactiveAnomalies": [
+      {
+        "Id": "APUnWikSS40CAZjPrjQlLQoAAAGfQwBJADW9KWwAcJpyRFMFqqtlY0DXxacS22ol",
+        "Severity": "HIGH",
+        "Status": "CLOSED",
+        "AnomalyTimeRange": {
+          "StartTime": "2026-07-08T18:32:00+00:00",
+          "EndTime": "2026-07-08T18:50:00+00:00"
+        },
+        "AnomalyReportedTimeRange": {
+          "OpenTime": "2026-07-08T18:41:00+00:00",
+          "CloseTime": "2026-07-08T19:00:00+00:00"
+        },
+        "SourceDetails": {
+          "CloudWatchMetrics": [
+            {
+              "MetricName": "HTTPCode_Target_5XX_Count",
+              "Namespace": "AWS/ApplicationELB",
+              "Dimensions": [
+                {
+                  "Name": "AvailabilityZone",
+                  "Value": "eu-west-1a"
+                },
+                {
+                  "Name": "LoadBalancer",
+                  "Value": "app/aiops-selfheal-alb/60cee91cf1db7974"
+                }
+              ],
+              "Stat": "Sum",
+              "Unit": "None",
+              "Period": 60
+            }
+          ],
+          "PerformanceInsightsMetrics": []
+        },
+        "AssociatedInsightId": "AGOVWdbyaPt8pkMHGD0y2VcAAAAAAAAAAWfW4bdCqK3vqEfe5GRBVfobXpp5hKsh",
+        "ResourceCollection": {
+          "Tags": [
+            {
+              "AppBoundaryKey": "devops-guru-aiops-selfheal",
+              "TagValues": [
+                "aiops-selfheal"
+              ]
+            }
+          ]
+        },
+        "Type": "CAUSAL",
+        "Name": "HTTPCode_Target_5XX_Count"
+      },
+      {
+        "Id": "ABCFhOcFMdFYq6mcdVk4CkwAAAGfQwBJAEmPC9bkKLLWkMd8N7PJqAmTw0R3faEm",
+        "Severity": "HIGH",
+        "Status": "CLOSED",
+        "AnomalyTimeRange": {
+          "StartTime": "2026-07-08T18:32:00+00:00",
+          "EndTime": "2026-07-08T18:50:00+00:00"
+        },
+        "AnomalyReportedTimeRange": {
+          "OpenTime": "2026-07-08T18:41:00+00:00",
+          "CloseTime": "2026-07-08T19:00:00+00:00"
+        },
+        "SourceDetails": {
+          "CloudWatchMetrics": [
+            {
+              "MetricName": "HTTPCode_Target_5XX_Count",
+              "Namespace": "AWS/ApplicationELB",
+              "Dimensions": [
+                {
+                  "Name": "TargetGroup",
+                  "Value": "targetgroup/app-20260707153734097200000004/d39452be0e8849b1"
+                },
+                {
+                  "Name": "LoadBalancer",
+                  "Value": "app/aiops-selfheal-alb/60cee91cf1db7974"
+                }
+              ],
+              "Stat": "Sum",
+              "Unit": "None",
+              "Period": 60
+            }
+          ],
+          "PerformanceInsightsMetrics": []
+        },
+        "AssociatedInsightId": "AGOVWdbyaPt8pkMHGD0y2VcAAAAAAAAAAWfW4bdCqK3vqEfe5GRBVfobXpp5hKsh",
+        "ResourceCollection": {
+          "Tags": [
+            {
+              "AppBoundaryKey": "devops-guru-aiops-selfheal",
+              "TagValues": [
+                "aiops-selfheal"
+              ]
+            }
+          ]
+        },
+        "Type": "CAUSAL",
+        "Name": "HTTPCode_Target_5XX_Count"
+      },
+      {
+        "Id": "ANgdAxEZU-Lomfyimqclnc4AAAGfQwBJAHh1vewSeVsk_jbI-yRN2voJPS_7knBZ",
+        "Severity": "HIGH",
+        "Status": "CLOSED",
+        "AnomalyTimeRange": {
+          "StartTime": "2026-07-08T18:32:00+00:00",
+          "EndTime": "2026-07-08T18:50:00+00:00"
+        },
+        "AnomalyReportedTimeRange": {
+          "OpenTime": "2026-07-08T18:41:00+00:00",
+          "CloseTime": "2026-07-08T19:00:00+00:00"
+        },
+        "SourceDetails": {
+          "CloudWatchMetrics": [
+            {
+              "MetricName": "HTTPCode_Target_5XX_Count",
+              "Namespace": "AWS/ApplicationELB",
+              "Dimensions": [
+                {
+                  "Name": "TargetGroup",
+                  "Value": "targetgroup/app-20260707153734097200000004/d39452be0e8849b1"
+                },
+                {
+                  "Name": "AvailabilityZone",
+                  "Value": "eu-west-1a"
+                },
+                {
+                  "Name": "LoadBalancer",
+                  "Value": "app/aiops-selfheal-alb/60cee91cf1db7974"
+                }
+              ],
+              "Stat": "Sum",
+              "Unit": "None",
+              "Period": 60
+            }
+          ],
+          "PerformanceInsightsMetrics": []
+        },
+        "AssociatedInsightId": "AGOVWdbyaPt8pkMHGD0y2VcAAAAAAAAAAWfW4bdCqK3vqEfe5GRBVfobXpp5hKsh",
+        "ResourceCollection": {
+          "Tags": [
+            {
+              "AppBoundaryKey": "devops-guru-aiops-selfheal",
+              "TagValues": [
+                "aiops-selfheal"
+              ]
+            }
+          ]
+        },
+        "Type": "CAUSAL",
+        "Name": "HTTPCode_Target_5XX_Count"
+      },
+      {
+        "Id": "AM-RZz4FBH9EdntCOvYcLcsAAAGfQwBJADQSvNKZ7uOj_jlUTZPmhk494dKlneKL",
+        "Severity": "HIGH",
+        "Status": "CLOSED",
+        "AnomalyTimeRange": {
+          "StartTime": "2026-07-08T18:32:00+00:00",
+          "EndTime": "2026-07-08T18:50:00+00:00"
+        },
+        "AnomalyReportedTimeRange": {
+          "OpenTime": "2026-07-08T18:41:00+00:00",
+          "CloseTime": "2026-07-08T19:00:00+00:00"
+        },
+        "SourceDetails": {
+          "CloudWatchMetrics": [
+            {
+              "MetricName": "HTTPCode_Target_5XX_Count",
+              "Namespace": "AWS/ApplicationELB",
+              "Dimensions": [
+                {
+                  "Name": "LoadBalancer",
+                  "Value": "app/aiops-selfheal-alb/60cee91cf1db7974"
+                }
+              ],
+              "Stat": "Sum",
+              "Unit": "None",
+              "Period": 60
+            }
+          ],
+          "PerformanceInsightsMetrics": []
+        },
+        "AssociatedInsightId": "AGOVWdbyaPt8pkMHGD0y2VcAAAAAAAAAAWfW4bdCqK3vqEfe5GRBVfobXpp5hKsh",
+        "ResourceCollection": {
+          "Tags": [
+            {
+              "AppBoundaryKey": "devops-guru-aiops-selfheal",
+              "TagValues": [
+                "aiops-selfheal"
+              ]
+            }
+          ]
+        },
+        "Type": "CAUSAL",
+        "Name": "HTTPCode_Target_5XX_Count"
+      }
+    ]
+  }
+}
